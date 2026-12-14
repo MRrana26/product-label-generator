@@ -176,7 +176,7 @@ function renderLabels(data) {
         format: 'CODE128',
         lineColor: '#1a1515',
         width: 1.1,
-        height: 26,
+        height: 380,
         displayValue: false,
         margin: 0
       });

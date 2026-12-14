@@ -341,7 +341,7 @@ input[type="range"] {
 
 .st-barcode-wrap svg {
   max-width: 96%;
-  height: calc(22px * var(--sticker-scale));
+  height: calc(32px * var(--sticker-scale));
   display: block;
 }
 
