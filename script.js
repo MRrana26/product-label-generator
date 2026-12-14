@@ -1,12 +1,12 @@
 const STORAGE_KEY = 'product_label_generator_data_v1';
 
-// ডিফল্ট ডেটা (আপনার দেওয়া স্যাম্পল স্টিকার অনুযায়ী)
+// ডিফল্ট ডেটা
 const defaultData = {
-  companyName: 'আদ-দ্বীন ফুড',
-  productName: 'তিলের নাড়ু-২০',
+  companyName: 'রাফিন ফুড',
+  productName: 'মিনি হানি নাটস',
   mfgDate: '2026-11-01',
   expDate: '2027-11-01',
-  productPrice: '130.00',
+  productPrice: '30.00',
   paperSize: 'A4',
   columnsCount: '6',
   stickerScale: '100',
@@ -29,6 +29,7 @@ const countInput = document.getElementById('stickerCount');
 const borderCheckbox = document.getElementById('showCutBorder');
 
 const printSheet = document.getElementById('printSheet');
+const sheetScrollArea = document.querySelector('.sheet-scroll-area');
 const sheetInfo = document.getElementById('sheetInfo');
 const printBtn = document.getElementById('printBtn');
 const resetBtn = document.getElementById('resetBtn');
@@ -42,15 +43,12 @@ function formatDateDMY(isoDate) {
 }
 
 // বাংলা ও ইংরেজি তথ্যকে Code128 বারকোড উপযোগী স্ট্রিংয়ে রূপান্তর
-// যাতে প্রতিষ্ঠানের নাম, প্রোডাক্টের নাম, তারিখ ও মূল্য সব এনকোড থাকে এবং স্ক্যানারে রিড করা যায়
 function buildBarcodePayload(data) {
   const rawPayload = `${data.companyName}|${data.productName}|MFG:${formatDateDMY(data.mfgDate)}|EXP:${formatDateDMY(data.expDate)}|TK:${data.productPrice}`;
-  // Code128 কেবল ASCII ক্যারেক্টার সাপোর্ট করে; বাংলা থাকলে UTF-8 নিরাপদ ASCII এনকোডিং করা হচ্ছে
   const hasNonAscii = /[^\x20-\x7E]/.test(rawPayload);
   if (!hasNonAscii) {
     return rawPayload;
   }
-  // সংক্ষিপ্ত ও নির্ভুল হেক্স/URL-safe এনকোডিং যাতে বারকোড বেশি চওড়া না হয়
   const utf8Bytes = new TextEncoder().encode(rawPayload);
   let binary = '';
   utf8Bytes.forEach((b) => (binary += String.fromCharCode(b)));
@@ -110,23 +108,41 @@ function getFormData() {
   };
 }
 
+// মোবাইল ও ট্যাবলেটের ছোট স্ক্রিনে প্রিন্ট শিট প্রিভিউ অটো-ফিট করা
+function fitSheetPreview() {
+  if (!printSheet || !sheetScrollArea) return;
+
+  // আগে রিসেট করে আসল প্রস্থ ও উচ্চতা মাপা
+  printSheet.style.transform = 'none';
+  sheetScrollArea.style.height = 'auto';
+
+  const availableWidth = sheetScrollArea.clientWidth;
+  const sheetWidth = printSheet.offsetWidth;
+  const sheetHeight = printSheet.offsetHeight;
+
+  if (availableWidth > 0 && sheetWidth > availableWidth) {
+    const scale = availableWidth / sheetWidth;
+    printSheet.style.transform = `scale(${scale})`;
+    sheetScrollArea.style.height = `${Math.ceil(sheetHeight * scale) + 12}px`;
+  } else {
+    printSheet.style.transform = 'none';
+    sheetScrollArea.style.height = 'auto';
+  }
+}
+
 // স্টিকার শিট রেন্ডার ও বারকোড জেনারেট
 function renderLabels(data) {
-  // পেপার সাইজ ক্লাস আপডেট
   printSheet.className = `print-sheet paper-${data.paperSize}`;
 
-  // গ্রিড কলাম ও স্টিকার স্কেল আপডেট
   document.documentElement.style.setProperty('--cols', data.columnsCount);
   document.documentElement.style.setProperty('--sticker-scale', Number(data.stickerScale) / 100);
 
-  // টুলবার তথ্য আপডেট
   sheetInfo.textContent = `পেপার: ${data.paperSize} | প্রতি সারিতে ${data.columnsCount}টি স্টিকার | মোট ${data.stickerCount}টি`;
 
   const mfgFormatted = formatDateDMY(data.mfgDate);
   const expFormatted = formatDateDMY(data.expDate);
   const barcodePayload = buildBarcodePayload(data);
 
-  // কন্টেইনার পরিষ্কার করা
   printSheet.innerHTML = '';
 
   const fragment = document.createDocumentFragment();
@@ -153,7 +169,6 @@ function renderLabels(data) {
 
   printSheet.appendChild(fragment);
 
-  // প্রতিটি স্টিকারে অটোমেটিক বারকোড আঁকা
   const svgs = printSheet.querySelectorAll('.barcode-svg');
   svgs.forEach((svg) => {
     try {
@@ -166,7 +181,6 @@ function renderLabels(data) {
         margin: 0
       });
     } catch (e) {
-      // ফলব্যাক যদি কোনো কারণে পেলোড বড় হয়
       JsBarcode(svg, `${data.productPrice}-${mfgFormatted}`, {
         format: 'CODE128',
         lineColor: '#1a1515',
@@ -177,6 +191,9 @@ function renderLabels(data) {
       });
     }
   });
+
+  // রেন্ডার শেষে স্ক্রিন অনুযায়ী প্রিভিউ ফিট করা
+  requestAnimationFrame(fitSheetPreview);
 }
 
 // XSS প্রতিরোধে নিরাপদ HTML এস্কেপিং
@@ -192,9 +209,13 @@ form.addEventListener('submit', (e) => {
   const currentData = getFormData();
   saveData(currentData);
   renderLabels(currentData);
+
+  // মোবাইলে সাবমিট করার পর স্মুথলি প্রিভিউ শিটে স্ক্রল করে নিয়ে যাবে
+  if (window.innerWidth <= 1024) {
+    document.querySelector('.preview-wrapper').scrollIntoView({ behavior: 'smooth' });
+  }
 });
 
-// কাস্টমাইজেশন কন্ট্রোল পরিবর্তনে তাৎক্ষণিক লাইভ আপডেট ও সেভ
 [paperSelect, columnsSelect, countInput, borderCheckbox].forEach((el) => {
   el.addEventListener('change', () => {
     const currentData = getFormData();
@@ -210,7 +231,6 @@ scaleInput.addEventListener('input', () => {
   renderLabels(currentData);
 });
 
-// প্রিন্ট বাটন
 printBtn.addEventListener('click', () => {
   const currentData = getFormData();
   saveData(currentData);
@@ -218,14 +238,15 @@ printBtn.addEventListener('click', () => {
   window.print();
 });
 
-// রিসেট বাটন
 resetBtn.addEventListener('click', () => {
   localStorage.removeItem(STORAGE_KEY);
   populateForm(defaultData);
   renderLabels(defaultData);
 });
 
-// পেজ লোড হলেই LocalStorage থেকে আগের ডেটা লোড ও রেন্ডার
+// স্ক্রিন রিসাইজ বা মোবাইল রোটেট করলে প্রিভিউ আবার ফিট হবে
+window.addEventListener('resize', fitSheetPreview);
+
 document.addEventListener('DOMContentLoaded', () => {
   const initialData = loadSavedData();
   populateForm(initialData);

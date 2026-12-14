@@ -25,6 +25,12 @@
   padding: 0;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   font-family: 'KalpurushLocal', 'Noto Sans Bengali', 'Roboto', sans-serif;
   background-color: var(--bg-page);
@@ -73,6 +79,7 @@ body {
   border-radius: 10px;
   border: 1px solid var(--border);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  width: 100%;
 }
 
 .control-panel h2 {
@@ -110,11 +117,12 @@ input[type="date"],
 input[type="number"],
 select {
   width: 100%;
-  padding: 8px 10px;
+  padding: 9px 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   font-family: inherit;
+  background-color: #ffffff;
   transition: border-color 0.2s;
 }
 
@@ -127,7 +135,8 @@ select:focus {
 input[type="range"] {
   width: 100%;
   accent-color: var(--primary);
-  margin-top: 6px;
+  margin-top: 8px;
+  height: 24px;
 }
 
 .checkbox-group {
@@ -138,8 +147,9 @@ input[type="range"] {
 }
 
 .checkbox-group input {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
   accent-color: var(--primary);
 }
 
@@ -159,7 +169,7 @@ input[type="range"] {
 }
 
 .btn {
-  padding: 10px 14px;
+  padding: 11px 14px;
   border: none;
   border-radius: 6px;
   font-size: 0.95rem;
@@ -207,12 +217,16 @@ input[type="range"] {
   border-radius: 10px;
   padding: 16px;
   border: 1px solid var(--border);
+  width: 100%;
+  min-width: 0;
 }
 
 .preview-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 12px;
   font-size: 0.9rem;
   font-weight: 600;
@@ -225,12 +239,15 @@ input[type="range"] {
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 0.8rem;
+  white-space: nowrap;
 }
 
 .sheet-scroll-area {
+  width: 100%;
   overflow-x: auto;
   display: flex;
   justify-content: center;
+  align-items: flex-start;
   padding-bottom: 10px;
 }
 
@@ -243,6 +260,8 @@ input[type="range"] {
   grid-template-columns: repeat(var(--cols), 1fr);
   gap: 2.5mm;
   align-content: start;
+  flex-shrink: 0;
+  transform-origin: top left;
 }
 
 .paper-A4 {
@@ -260,7 +279,7 @@ input[type="range"] {
   min-height: 355.6mm;
 }
 
-/* প্রতিটি প্রোডাক্ট স্টিকার কার্ড (স্যাম্পল ছবি অনুযায়ী ডিজাইন) */
+/* প্রতিটি প্রোডাক্ট স্টিকার কার্ড */
 .sticker-card {
   background: #ffffff;
   border-radius: 5px;
@@ -339,17 +358,67 @@ input[type="range"] {
   font-size: calc(11.5px * var(--sticker-scale));
 }
 
-/* রেসপনসিভ ডিজাইন */
+/* ট্যাবলেট ও মোবাইল রেসপন্সিভ ব্রেকপয়েন্ট */
 @media (max-width: 1024px) {
   .main-layout {
     grid-template-columns: 1fr;
+    gap: 16px;
+    padding-top: 14px;
   }
+
   .sheet-scroll-area {
     justify-content: flex-start;
+    overflow: hidden;
   }
 }
 
-/* প্রিন্ট মিডিয়া কুয়েরি */
+@media (max-width: 600px) {
+  .container {
+    padding: 0 10px;
+  }
+
+  .app-header {
+    padding: 12px 0;
+  }
+
+  .app-header h1 {
+    font-size: 1.18rem;
+  }
+
+  .app-header p {
+    font-size: 0.82rem;
+  }
+
+  .control-panel {
+    padding: 14px;
+    border-radius: 8px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  /* মোবাইল ব্রাউজারে ইনপুট ফোকাস করলে অটো-জুম ঠেকাতে ফন্ট সাইজ কমপক্ষে 16px */
+  input[type="text"],
+  input[type="date"],
+  input[type="number"],
+  select {
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+
+  .preview-wrapper {
+    padding: 10px;
+    border-radius: 8px;
+  }
+
+  .preview-toolbar {
+    font-size: 0.82rem;
+  }
+}
+
+/* প্রিন্ট মিডিয়া কুয়েরি (প্রিন্টের সময় মোবাইল স্কেল বাতিল হয়ে আসল A4/Letter/Legal মাপ নেবে) */
 @media print {
   body {
     background: #ffffff;
@@ -370,12 +439,14 @@ input[type="range"] {
     border: none;
     background: none;
     overflow: visible;
+    height: auto !important;
   }
 
   .print-sheet {
     box-shadow: none;
     margin: 0 auto;
     padding: 5mm;
+    transform: none !important;
   }
 
   @page {
