@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>প্রোডাক্ট লেবেল ও বারকোড জেনারেটর</title>
+  <!-- Google Fonts: Roboto & Noto Sans Bengali / Kalpurush fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- কন্ট্রোল প্যানেল (প্রিন্ট করার সময় হাইড থাকবে) -->
+  <header class="app-header no-print">
+    <div class="container">
+      <h1>প্রোডাক্ট লেবেল ও বারকোড জেনারেটর</h1>
+      <p>তথ্য পূরণ করে মুহূর্তেই প্রিন্ট-রেডি স্টিকার শিট তৈরি করুন</p>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- বাম পাশে ইনপুট ফর্ম -->
+    <section class="control-panel no-print">
+      <form id="labelForm">
+        <h2>১. প্রোডাক্টের তথ্য</h2>
+
+        <div class="form-group">
+          <label for="companyName">প্রতিষ্ঠানের নাম</label>
+          <input type="text" id="companyName" required placeholder="যেমন: আদ-দ্বীন ফুড" />
+        </div>
+
+        <div class="form-group">
+          <label for="productName">প্রোডাক্টের নাম</label>
+          <input type="text" id="productName" required placeholder="যেমন: তিলের নাড়ু-২০" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="mfgDate">উৎপাদনের তারিখ (MFG)</label>
+            <input type="date" id="mfgDate" required />
+          </div>
+          <div class="form-group">
+            <label for="expDate">মেয়াদ উত্তীর্ণের তারিখ (EXP)</label>
+            <input type="date" id="expDate" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="productPrice">প্রোডাক্টের মূল্য / দাম (টাকা)</label>
+          <input type="text" id="productPrice" required placeholder="যেমন: 130.00" />
+        </div>
+
+        <h2>২. পেপার ও স্টিকার কাস্টমাইজেশন</h2>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="paperSize">পেপার সাইজ</label>
+            <select id="paperSize">
+              <option value="A4">A4 (210 × 297 mm)</option>
+              <option value="Letter">Letter (216 × 279 mm)</option>
+              <option value="Legal">Legal (216 × 356 mm)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="columnsCount">প্রতি সারিতে স্টিকার সংখ্যা</label>
+            <select id="columnsCount">
+              <option value="4">৪টি কলাম</option>
+              <option value="5">৫টি কলাম</option>
+              <option value="6" selected>৬টি কলাম (ডিফল্ট)</option>
+              <option value="7">৭টি কলাম</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="stickerScale">স্টিকার সাইজ স্কেল (<span id="scaleValue">100%</span>)</label>
+            <input type="range" id="stickerScale" min="75" max="135" value="100" step="5" />
+          </div>
+
+          <div class="form-group">
+            <label for="stickerCount">মোট স্টিকার সংখ্যা</label>
+            <input type="number" id="stickerCount" min="1" max="120" value="66" />
+          </div>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <input type="checkbox" id="showCutBorder" checked />
+          <label for="showCutBorder">কাটিং গাইড বর্ডার দেখান (প্রিন্টের পর কাটার সুবিধার্থে)</label>
+        </div>
+
+        <div class="button-group">
+          <button type="submit" class="btn btn-primary">লেবেল জেনারেট ও সেভ করুন</button>
+          <button type="button" id="printBtn" class="btn btn-success">প্রিন্ট / PDF সেভ করুন</button>
+          <button type="button" id="resetBtn" class="btn btn-outline">ডিফল্ট রিসেট</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ডান পাশে লাইভ প্রিন্ট প্রিভিউ শিট -->
+    <section class="preview-wrapper">
+      <div class="preview-toolbar no-print">
+        <span id="sheetInfo">পেপার: A4 | প্রতি সারিতে ৬টি স্টিকার | মোট ৬৬টি</span>
+        <span class="badge">অটো-সেভ সক্রিয়</span>
+      </div>
+
+      <div class="sheet-scroll-area">
+        <div id="printSheet" class="print-sheet paper-A4">
+          <!-- JavaScript দিয়ে এখানে স্টিকার গ্রিড তৈরি হবে -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- JsBarcode লাইব্রেরি (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
