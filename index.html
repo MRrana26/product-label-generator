@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- কন্ট্রোল প্যানেল (প্রিন্ট করার সময় হাইড থাকবে) -->
+  <!-- কন্ট্রোল প্যানেল (প্রিন্ট করার সময় হাইড থাকবে) -->
   <header class="app-header no-print">
     <div class="container">
       <h1>প্রোডাক্ট লেবেল ও বারকোড জেনারেটর</h1>
@@ -27,12 +27,12 @@
 
         <div class="form-group">
           <label for="companyName">প্রতিষ্ঠানের নাম</label>
-          <input type="text" id="companyName" required placeholder="যেমন: আদ-দ্বীন ফুড" />
+          <input type="text" id="companyName" required placeholder="যেমন: রাফিন ফুড" />
         </div>
 
         <div class="form-group">
           <label for="productName">প্রোডাক্টের নাম</label>
-          <input type="text" id="productName" required placeholder="যেমন: তিলের নাড়ু-২০" />
+          <input type="text" id="productName" required placeholder="যেমন: মিনি হানি নাটস" />
         </div>
 
         <div class="form-row">
@@ -48,24 +48,27 @@
 
         <div class="form-group">
           <label for="productPrice">প্রোডাক্টের মূল্য / দাম (টাকা)</label>
-          <input type="text" id="productPrice" required placeholder="যেমন: 130.00" />
+          <input type="text" id="productPrice" required placeholder="যেমন: 30.00" />
         </div>
 
-        <h2>২. পেপার ও স্টিকার কাস্টমাইজেশন</h2>
+        <h2>২. পেপার / POS ও স্টিকার কাস্টমাইজেশন</h2>
 
         <div class="form-row">
           <div class="form-group">
-            <label for="paperSize">পেপার সাইজ</label>
+            <label for="paperSize">পেপার / POS সাইজ</label>
             <select id="paperSize">
               <option value="A4">A4 (210 × 297 mm)</option>
               <option value="Letter">Letter (216 × 279 mm)</option>
               <option value="Legal">Legal (216 × 356 mm)</option>
+              <option value="POS-2in">POS 2 ইঞ্চি (58mm রোল)</option>
+              <option value="POS-3in">POS 3 ইঞ্চি (80mm রোল)</option>
             </select>
           </div>
 
           <div class="form-group">
             <label for="columnsCount">প্রতি সারিতে স্টিকার সংখ্যা</label>
             <select id="columnsCount">
+              <option value="1">১টি কলাম (POS)</option>
               <option value="4">৪টি কলাম</option>
               <option value="5">৫টি কলাম</option>
               <option value="6" selected>৬টি কলাম (ডিফল্ট)</option>
@@ -77,12 +80,12 @@
         <div class="form-row">
           <div class="form-group">
             <label for="stickerScale">স্টিকার সাইজ স্কেল (<span id="scaleValue">100%</span>)</label>
-            <input type="range" id="stickerScale" min="75" max="135" value="100" step="5" />
+            <input type="range" id="stickerScale" min="75" max="140" value="100" step="5" />
           </div>
 
           <div class="form-group">
             <label for="stickerCount">মোট স্টিকার সংখ্যা</label>
-            <input type="number" id="stickerCount" min="1" max="120" value="66" />
+            <input type="number" id="stickerCount" min="1" max="150" value="66" />
           </div>
         </div>
 
@@ -103,12 +106,12 @@
     <section class="preview-wrapper">
       <div class="preview-toolbar no-print">
         <span id="sheetInfo">পেপার: A4 | প্রতি সারিতে ৬টি স্টিকার | মোট ৬৬টি</span>
-        <span class="badge">অটো-সেভ সক্রিয়</span>
+        <span class="badge">অটো-সেভ সক্রিয়</span>
       </div>
 
       <div class="sheet-scroll-area">
         <div id="printSheet" class="print-sheet paper-A4">
-          <!-- JavaScript দিয়ে এখানে স্টিকার গ্রিড তৈরি হবে -->
+          <!-- JavaScript দিয়ে এখানে স্টিকার গ্রিড তৈরি হবে -->
         </div>
       </div>
     </section>

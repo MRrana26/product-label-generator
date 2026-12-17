@@ -14,7 +14,7 @@
   --text-main: #1e293b;
   --text-muted: #64748b;
 
-  /* ডাইনামিক ভেরিয়েবল (JS থেকে আপডেট হবে) */
+  /* ডাইনামিক ভেরিয়েবল (JS থেকে আপডেট হবে) */
   --cols: 6;
   --sticker-scale: 1;
 }
@@ -211,7 +211,7 @@ input[type="range"] {
   background: #f8fafc;
 }
 
-/* প্রিভিউ এরিয়া */
+/* প্রিভিউ এরিয়া */
 .preview-wrapper {
   background: #e2e8f0;
   border-radius: 10px;
@@ -251,7 +251,7 @@ input[type="range"] {
   padding-bottom: 10px;
 }
 
-/* প্রিন্ট শিট ডাইমেনশন */
+/* প্রিন্ট শিট ও POS রোল ডাইমেনশন */
 .print-sheet {
   background: #ffffff;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
@@ -277,6 +277,21 @@ input[type="range"] {
 .paper-Legal {
   width: 215.9mm;
   min-height: 355.6mm;
+}
+
+/* POS 2 ইঞ্চি (58mm) ও 3 ইঞ্চি (80mm) রোল স্টাইল */
+.paper-POS-2in {
+  width: 58mm;
+  min-height: auto;
+  padding: 2mm;
+  gap: 2mm;
+}
+
+.paper-POS-3in {
+  width: 80mm;
+  min-height: auto;
+  padding: 2.5mm;
+  gap: 2mm;
 }
 
 /* প্রতিটি প্রোডাক্ট স্টিকার কার্ড */
@@ -336,12 +351,13 @@ input[type="range"] {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin: 1px 0;
+  margin: 2px 0;
 }
 
 .st-barcode-wrap svg {
-  max-width: 96%;
-  height: calc(32px * var(--sticker-scale));
+  width: auto;
+  max-width: 72%;
+  height: calc(52px * var(--sticker-scale));
   display: block;
 }
 
@@ -358,7 +374,37 @@ input[type="range"] {
   font-size: calc(11.5px * var(--sticker-scale));
 }
 
-/* ট্যাবলেট ও মোবাইল রেসপন্সিভ ব্রেকপয়েন্ট */
+/* POS মোড স্টিকার ওভাররাইড */
+.print-sheet.pos-mode .sticker-card {
+  padding: calc(5px * var(--sticker-scale)) calc(4px * var(--sticker-scale));
+}
+
+.print-sheet.pos-mode .st-company {
+  font-size: calc(10.5px * var(--sticker-scale));
+}
+
+.print-sheet.pos-mode .st-product {
+  font-size: calc(13px * var(--sticker-scale));
+}
+
+.print-sheet.pos-mode .st-dates {
+  font-size: calc(9.5px * var(--sticker-scale));
+}
+
+.print-sheet.pos-mode .st-barcode-wrap svg {
+  max-width: 78%;
+  height: calc(54px * var(--sticker-scale));
+}
+
+.print-sheet.pos-mode .st-price {
+  font-size: calc(11.5px * var(--sticker-scale));
+}
+
+.print-sheet.pos-mode .st-price strong {
+  font-size: calc(12.5px * var(--sticker-scale));
+}
+
+/* ট্যাবলেট ও মোবাইল রেসপন্সিভ ব্রেকপয়েন্ট */
 @media (max-width: 1024px) {
   .main-layout {
     grid-template-columns: 1fr;
@@ -399,7 +445,6 @@ input[type="range"] {
     gap: 0;
   }
 
-  /* মোবাইল ব্রাউজারে ইনপুট ফোকাস করলে অটো-জুম ঠেকাতে ফন্ট সাইজ কমপক্ষে 16px */
   input[type="text"],
   input[type="date"],
   input[type="number"],
@@ -418,7 +463,7 @@ input[type="range"] {
   }
 }
 
-/* প্রিন্ট মিডিয়া কুয়েরি (প্রিন্টের সময় মোবাইল স্কেল বাতিল হয়ে আসল A4/Letter/Legal মাপ নেবে) */
+/* প্রিন্ট মিডিয়া কুয়েরি */
 @media print {
   body {
     background: #ffffff;
@@ -445,8 +490,12 @@ input[type="range"] {
   .print-sheet {
     box-shadow: none;
     margin: 0 auto;
-    padding: 5mm;
+    padding: 4mm;
     transform: none !important;
+  }
+
+  .print-sheet.pos-mode {
+    padding: 1.5mm;
   }
 
   @page {

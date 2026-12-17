@@ -34,6 +34,21 @@ const sheetInfo = document.getElementById('sheetInfo');
 const printBtn = document.getElementById('printBtn');
 const resetBtn = document.getElementById('resetBtn');
 
+function isPosPaper(size) {
+  return size === 'POS-2in' || size === 'POS-3in';
+}
+
+function getPaperLabel(size) {
+  switch (size) {
+    case 'POS-2in':
+      return 'POS 2" (58mm)';
+    case 'POS-3in':
+      return 'POS 3" (80mm)';
+    default:
+      return size;
+  }
+}
+
 // YYYY-MM-DD কে DD-MM-YYYY ফরম্যাটে রূপান্তর
 function formatDateDMY(isoDate) {
   if (!isoDate) return '';
@@ -42,17 +57,17 @@ function formatDateDMY(isoDate) {
   return `${parts[2]}-${parts[1]}-${parts[0]}`;
 }
 
-// বাংলা ও ইংরেজি তথ্যকে Code128 বারকোড উপযোগী স্ট্রিংয়ে রূপান্তর
+// বারকোড পেলোড সংক্ষিপ্ত ও নির্ভুল রাখা যাতে বারকোড অতিরিক্ত চওড়া না হয়
 function buildBarcodePayload(data) {
-  const rawPayload = `${data.companyName}|${data.productName}|MFG:${formatDateDMY(data.mfgDate)}|EXP:${formatDateDMY(data.expDate)}|TK:${data.productPrice}`;
-  const hasNonAscii = /[^\x20-\x7E]/.test(rawPayload);
-  if (!hasNonAscii) {
-    return rawPayload;
+  const cleanPrice = String(data.productPrice || '').replace(/[^0-9.]/g, '') || '0';
+  const mfgCompact = (data.mfgDate || '').replace(/-/g, '');
+  const expCompact = (data.expDate || '').replace(/-/g, '');
+  const asciiTag = `${data.companyName}|${data.productName}`.replace(/[^\x20-\x7E]/g, '');
+
+  if (asciiTag.length >= 2) {
+    return `${asciiTag.slice(0, 14)}|${mfgCompact}|${expCompact}|${cleanPrice}`;
   }
-  const utf8Bytes = new TextEncoder().encode(rawPayload);
-  let binary = '';
-  utf8Bytes.forEach((b) => (binary += String.fromCharCode(b)));
-  return btoa(binary);
+  return `P${cleanPrice}-${mfgCompact}-${expCompact}`;
 }
 
 // LocalStorage থেকে ডেটা লোড
@@ -112,7 +127,6 @@ function getFormData() {
 function fitSheetPreview() {
   if (!printSheet || !sheetScrollArea) return;
 
-  // আগে রিসেট করে আসল প্রস্থ ও উচ্চতা মাপা
   printSheet.style.transform = 'none';
   sheetScrollArea.style.height = 'auto';
 
@@ -132,12 +146,13 @@ function fitSheetPreview() {
 
 // স্টিকার শিট রেন্ডার ও বারকোড জেনারেট
 function renderLabels(data) {
-  printSheet.className = `print-sheet paper-${data.paperSize}`;
+  const posMode = isPosPaper(data.paperSize);
+  printSheet.className = `print-sheet paper-${data.paperSize}${posMode ? ' pos-mode' : ''}`;
 
   document.documentElement.style.setProperty('--cols', data.columnsCount);
   document.documentElement.style.setProperty('--sticker-scale', Number(data.stickerScale) / 100);
 
-  sheetInfo.textContent = `পেপার: ${data.paperSize} | প্রতি সারিতে ${data.columnsCount}টি স্টিকার | মোট ${data.stickerCount}টি`;
+  sheetInfo.textContent = `পেপার: ${getPaperLabel(data.paperSize)} | প্রতি সারিতে ${data.columnsCount}টি স্টিকার | মোট ${data.stickerCount}টি`;
 
   const mfgFormatted = formatDateDMY(data.mfgDate);
   const expFormatted = formatDateDMY(data.expDate);
@@ -175,8 +190,8 @@ function renderLabels(data) {
       JsBarcode(svg, barcodePayload, {
         format: 'CODE128',
         lineColor: '#1a1515',
-        width: 1.1,
-        height: 380,
+        width: posMode ? 0.9 : 0.95,
+        height: posMode ? 56 : 58,
         displayValue: false,
         margin: 0
       });
@@ -184,15 +199,14 @@ function renderLabels(data) {
       JsBarcode(svg, `${data.productPrice}-${mfgFormatted}`, {
         format: 'CODE128',
         lineColor: '#1a1515',
-        width: 1.2,
-        height: 26,
+        width: 1,
+        height: 54,
         displayValue: false,
         margin: 0
       });
     }
   });
 
-  // রেন্ডার শেষে স্ক্রিন অনুযায়ী প্রিভিউ ফিট করা
   requestAnimationFrame(fitSheetPreview);
 }
 
@@ -210,13 +224,24 @@ form.addEventListener('submit', (e) => {
   saveData(currentData);
   renderLabels(currentData);
 
-  // মোবাইলে সাবমিট করার পর স্মুথলি প্রিভিউ শিটে স্ক্রল করে নিয়ে যাবে
   if (window.innerWidth <= 1024) {
     document.querySelector('.preview-wrapper').scrollIntoView({ behavior: 'smooth' });
   }
 });
 
-[paperSelect, columnsSelect, countInput, borderCheckbox].forEach((el) => {
+// পেপার সাইজ পরিবর্তন করলে POS-এর জন্য ১ কলাম ও শিট থেকে ফিরলে ৬ কলাম সেট করা
+paperSelect.addEventListener('change', () => {
+  if (isPosPaper(paperSelect.value)) {
+    columnsSelect.value = '1';
+  } else if (columnsSelect.value === '1') {
+    columnsSelect.value = '6';
+  }
+  const currentData = getFormData();
+  saveData(currentData);
+  renderLabels(currentData);
+});
+
+[columnsSelect, countInput, borderCheckbox].forEach((el) => {
   el.addEventListener('change', () => {
     const currentData = getFormData();
     saveData(currentData);
@@ -244,7 +269,6 @@ resetBtn.addEventListener('click', () => {
   renderLabels(defaultData);
 });
 
-// স্ক্রিন রিসাইজ বা মোবাইল রোটেট করলে প্রিভিউ আবার ফিট হবে
 window.addEventListener('resize', fitSheetPreview);
 
 document.addEventListener('DOMContentLoaded', () => {
